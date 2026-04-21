@@ -300,11 +300,18 @@ export default function Player() {
                   {formatTime(currentTime)} / {formatTime(duration)}
                 </span>
 
-                {/* AutoPlay toggle */}
-                <button onClick={toggleAutoPlay} title={autoPlay ? "Auto-play on" : "Auto-play off"}
-                  className={`p-1.5 rounded-lg transition-all hidden sm:flex ${autoPlay ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground"}`}>
-                  <Repeat className={`w-4 h-4 ${autoPlay ? "" : "opacity-40"}`} />
-                </button>
+                {/* AutoPlay toggle with custom tooltip */}
+                <div className="relative group/ap hidden sm:flex">
+                  <button onClick={toggleAutoPlay}
+                    className={`p-1.5 rounded-lg transition-all ${autoPlay ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground"}`}>
+                    <Repeat className={`w-4 h-4 ${autoPlay ? "" : "opacity-40"}`} />
+                  </button>
+                  {/* Tooltip bubble */}
+                  <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 bg-card border border-border rounded-lg shadow-xl text-xs font-medium whitespace-nowrap pointer-events-none opacity-0 group-hover/ap:opacity-100 transition-opacity z-50">
+                    {autoPlay ? "Auto-play next song · On" : "Auto-play next song · Off"}
+                    <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-border" />
+                  </div>
+                </div>
 
                 {/* Lyrics toggle */}
                 {currentTrack && (

@@ -6,12 +6,13 @@ import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Play, Heart, Trash2, Search, X, Music2,
-  Sparkles, Eye, Clock, Loader2,
+  Sparkles, Eye, Clock, Loader2, Download,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../context/AuthContext";
 import { useRecommendations } from "../hooks/useRecommendations";
+import DownloadModal from "./DownloadModal";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface SavedSong {
@@ -120,6 +121,13 @@ export default function Library() {
   const [loading, setLoading] = useState(true);
   const [search,  setSearch]  = useState("");
   const [playing, setPlaying] = useState<string | null>(null);
+  const [dlUrl,   setDlUrl]   = useState("");
+  const [dlOpen,  setDlOpen]  = useState(false);
+
+  const openDownload = useCallback((videoId: string) => {
+    setDlUrl(`https://www.youtube.com/watch?v=${videoId}`);
+    setDlOpen(true);
+  }, []);
 
   const { recs, loading: recoLoading, queries } = useRecommendations(18);
 
@@ -273,11 +281,15 @@ export default function Library() {
                   {/* Controls */}
                   <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-all">
                     <button onClick={() => setPlaying(song.video_id)}
-                      className="p-2 hover:bg-muted rounded-lg text-muted-foreground hover:text-foreground">
+                      className="p-2 hover:bg-muted rounded-lg text-muted-foreground hover:text-foreground" title="Play">
                       <Play className="w-4 h-4" />
                     </button>
+                    <button onClick={() => openDownload(song.video_id)}
+                      className="p-2 hover:bg-primary/10 text-muted-foreground hover:text-primary rounded-lg" title="Download">
+                      <Download className="w-4 h-4" />
+                    </button>
                     <button onClick={() => removeSong(song.id)}
-                      className="p-2 hover:bg-destructive/10 text-muted-foreground hover:text-destructive rounded-lg">
+                      className="p-2 hover:bg-destructive/10 text-muted-foreground hover:text-destructive rounded-lg" title="Remove">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
@@ -341,6 +353,9 @@ export default function Library() {
       <AnimatePresence>
         {playing && <YoutubeModal key={playing} videoId={playing} onClose={() => setPlaying(null)} />}
       </AnimatePresence>
+
+      {/* Download format modal */}
+      <DownloadModal url={dlUrl} isOpen={dlOpen} onClose={() => setDlOpen(false)} />
     </div>
   );
 }
